@@ -1,0 +1,12 @@
+springDoc OpenAPI
+OAuth2 Resource server 
+spring web 
+Lombok
+spring boot devTool
+spring for RabbitMQ
+MySQL Driver
+spring data JPA
+validation 
+flyway migration 
+spriing security
+spring boot Actuator

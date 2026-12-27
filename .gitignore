@@ -1,0 +1,8 @@
+.idea/
+.metadata/
+.vscode/
+
+parcelx-react-frontend/node_modules/
+parcelx-react-frontend/dist/
+parcelx-react-frontend/.env
+parcelx-react-frontend/.env.local

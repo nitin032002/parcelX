@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Public Sans", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Exo 2", "Public Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-obsidian: #0a0b0c;
+  --color-cloud: #e2dedd;
+  --color-cream: #F7F5EF;
+  --color-ink: #141516;
+  --color-muted-grey: #8f8b8a;
+
+  /* Remap legacy brand tokens to obsidian/ink scale */
+  --color-brand-50: #f7f5ef;
+  --color-brand-100: #e2dedd;
+  --color-brand-200: #ccc7c5;
+  --color-brand-500: #3d3e40;
+  --color-brand-600: #0a0b0c;
+  --color-brand-700: #1f2124;
+  --color-brand-800: #0a0b0c;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #e2dedd;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #e2dedd;
+    background-image: radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.42), transparent 48%);
+    color: #141516;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #0a0b0c;
+    outline-offset: 2px;
+  }
+
+  /* Clean subtle scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(20, 21, 22, 0.2);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(20, 21, 22, 0.36);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pxFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: pxFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
