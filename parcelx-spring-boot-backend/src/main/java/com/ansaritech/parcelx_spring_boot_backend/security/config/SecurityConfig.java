@@ -23,8 +23,8 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST,
-                                "/api/auth/register", "/api/auth/login", "/api/auth/admin/login",
-                                "/api/auth/verify-otp").permitAll()
+                                "/api/auth/register", "/api/auth/login", "/api/auth/admin/login", "/api/auth/courier/login",
+                                "/api/auth/verify-otp", "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**",
                                 "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()

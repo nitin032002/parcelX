@@ -101,6 +101,40 @@ public class EmailOtpService {
         return user;
     }
 
+    @Transactional(noRollbackFor = OtpVerificationException.class)
+    public UserAccount verifyPasswordReset(String email, String code) {
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        UserAccount user = userAccountRepository.findByEmail(normalizedEmail)
+                .orElseThrow(this::invalidCode);
+        EmailOtpChallenge challenge = challengeRepository.findByUser_Id(user.getId())
+                .orElseThrow(this::invalidCode);
+        if (challenge.getPurpose() != OtpPurpose.PASSWORD_RESET) {
+            throw invalidCode();
+        }
+        Instant now = Instant.now();
+        if (!challenge.getExpiresAt().isAfter(now)) {
+            challengeRepository.delete(challenge);
+            throw new OtpVerificationException(HttpStatus.BAD_REQUEST,
+                    "The verification code expired. Request a new password reset.");
+        }
+        if (challenge.getFailedAttempts() >= maxAttempts) {
+            challengeRepository.delete(challenge);
+            throw new OtpVerificationException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many incorrect codes. Request a new password reset.");
+        }
+        if (!passwordEncoder.matches(code, challenge.getOtpHash())) {
+            challenge.recordFailedAttempt();
+            if (challenge.getFailedAttempts() >= maxAttempts) {
+                challengeRepository.delete(challenge);
+                throw new OtpVerificationException(HttpStatus.TOO_MANY_REQUESTS,
+                        "Too many incorrect codes. Request a new password reset.");
+            }
+            throw invalidCode();
+        }
+        challengeRepository.delete(challenge);
+        return user;
+    }
+
     private OtpChallengeResponse challengeResponse(String email) {
         return challengeResponse(email, "A verification code has been sent to your email address.");
     }

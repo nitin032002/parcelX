@@ -8,6 +8,7 @@ import { RegisterPage } from '../pages/RegisterPage';
 const authMocks = vi.hoisted(() => ({
   login: vi.fn(),
   loginAdmin: vi.fn(),
+  loginCourier: vi.fn(),
   register: vi.fn(),
   verifyOtp: vi.fn(),
   showToast: vi.fn(),

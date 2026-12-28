@@ -1,8 +1,10 @@
 package com.ansaritech.parcelx_spring_boot_backend.service;
 
 import com.ansaritech.parcelx_spring_boot_backend.dto.request.CreateStaffAccountRequest;
+import com.ansaritech.parcelx_spring_boot_backend.dto.request.ForgotPasswordRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.request.LoginRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.request.RegisterRequest;
+import com.ansaritech.parcelx_spring_boot_backend.dto.request.ResetPasswordRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.response.AuthResponse;
 import com.ansaritech.parcelx_spring_boot_backend.dto.response.LoginResponse;
 import com.ansaritech.parcelx_spring_boot_backend.dto.response.OtpChallengeResponse;
@@ -51,11 +53,24 @@ public class AuthService {
         UserAccount user = userAccountRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalStateException("Authenticated account was not found."));
         if (user.getRole() != UserRole.CUSTOMER) {
-            return jwtTokenService.createToken(user);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "A customer account is required.");
         }
 
         OtpPurpose purpose = user.isEmailVerified() ? OtpPurpose.LOGIN : OtpPurpose.REGISTRATION;
         return emailOtpService.issue(user, purpose);
+    }
+
+    public LoginResponse loginCourier(LoginRequest request) {
+        String email = normalizeEmail(request.email());
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(email, request.password()));
+
+        UserAccount user = userAccountRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("Authenticated account was not found."));
+        if (!user.getRole().isDeliveryAgent()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "A delivery-agent account is required.");
+        }
+        return jwtTokenService.createToken(user);
     }
 
     public LoginResponse loginAdmin(LoginRequest request) {
@@ -74,6 +89,24 @@ public class AuthService {
     public AuthResponse verifyOtp(String email, String code) {
         UserAccount user = emailOtpService.verify(email, code);
         return jwtTokenService.createToken(user);
+    }
+
+    @Transactional
+    public OtpChallengeResponse requestPasswordReset(ForgotPasswordRequest request) {
+        String email = normalizeEmail(request.email());
+        userAccountRepository.findByEmail(email)
+                .ifPresent(user -> emailOtpService.issue(user, OtpPurpose.PASSWORD_RESET));
+        return new OtpChallengeResponse(
+                email,
+                "If an account exists for this email, a password reset code has been sent.",
+                300);
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        UserAccount user = emailOtpService.verifyPasswordReset(request.email(), request.code());
+        user.changePassword(passwordEncoder.encode(request.password()));
+        userAccountRepository.save(user);
     }
 
     @Transactional

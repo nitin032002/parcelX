@@ -1,6 +1,7 @@
 package com.ansaritech.parcelx_spring_boot_backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -23,6 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTests {
@@ -62,26 +64,35 @@ class AuthServiceTests {
     }
 
     @Test
-    void adminLoginThroughGeneralEndpointReturnsJwtWithoutOtp() {
+    void adminLoginThroughGeneralEndpointIsForbidden() {
         UserAccount admin = account(UserRole.ADMIN, true);
-        AuthResponse token = token(UserRole.ADMIN);
         when(userAccountRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(admin));
-        when(jwtTokenService.createToken(admin)).thenReturn(token);
 
-        Object response = authService.login(new LoginRequest("admin@example.com", "admin-password"));
-
-        assertThat(response).isSameAs(token);
+        assertThatThrownBy(() -> authService.login(new LoginRequest("admin@example.com", "admin-password")))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("A customer account is required");
         verify(emailOtpService, never()).issue(any(), any());
     }
 
     @Test
-    void deliveryAgentLoginReturnsJwtWithoutOtp() {
+    void deliveryAgentLoginThroughGeneralEndpointIsForbidden() {
+        UserAccount agent = account(UserRole.DELIVERY_AGENT, true);
+        when(userAccountRepository.findByEmail("agent@example.com")).thenReturn(Optional.of(agent));
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("agent@example.com", "agent-password")))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("A customer account is required");
+        verify(emailOtpService, never()).issue(any(), any());
+    }
+
+    @Test
+    void courierPortalLoginReturnsJwtWithoutOtp() {
         UserAccount agent = account(UserRole.DELIVERY_AGENT, true);
         AuthResponse token = token(UserRole.DELIVERY_AGENT);
         when(userAccountRepository.findByEmail("agent@example.com")).thenReturn(Optional.of(agent));
         when(jwtTokenService.createToken(agent)).thenReturn(token);
 
-        Object response = authService.login(new LoginRequest("agent@example.com", "agent-password"));
+        Object response = authService.loginCourier(new LoginRequest("agent@example.com", "agent-password"));
 
         assertThat(response).isSameAs(token);
         verify(emailOtpService, never()).issue(any(), any());

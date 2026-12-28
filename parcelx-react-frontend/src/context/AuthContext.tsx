@@ -8,7 +8,13 @@ import {
   type ReactNode,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { adminLoginRequest, loginRequest, registerRequest, verifyOtpRequest } from '../api/auth.api';
+import {
+  adminLoginRequest,
+  courierLoginRequest,
+  loginRequest,
+  registerRequest,
+  verifyOtpRequest,
+} from '../api/auth.api';
 import {
   buildSessionFromAuth,
   clearAuthSession,
@@ -32,6 +38,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (payload: LoginRequest) => Promise<AuthSession | OtpChallengeResponse>;
   loginAdmin: (payload: LoginRequest) => Promise<AuthSession | OtpChallengeResponse>;
+  loginCourier: (payload: LoginRequest) => Promise<AuthSession>;
   register: (payload: RegisterRequest) => Promise<OtpChallengeResponse>;
   verifyOtp: (email: string, code: string) => Promise<AuthSession>;
   logout: () => void;
@@ -102,6 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return response;
   }, [persistAuth]);
 
+  const loginCourier = useCallback(async (payload: LoginRequest): Promise<AuthSession> => {
+    const response: LoginResponse = await courierLoginRequest(payload);
+    if (!('accessToken' in response)) {
+      throw new Error('Delivery-agent login did not return an authenticated session.');
+    }
+    return persistAuth(response.accessToken, response.expiresInSeconds, response.role, payload.email);
+  }, [persistAuth]);
+
   const register = useCallback(
     (payload: RegisterRequest): Promise<OtpChallengeResponse> => registerRequest(payload),
     [],
@@ -126,12 +141,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(session),
       login,
       loginAdmin,
+      loginCourier,
       register,
       verifyOtp,
       logout,
       hasRole,
     }),
-    [session, login, loginAdmin, register, verifyOtp, logout, hasRole],
+    [session, login, loginAdmin, loginCourier, register, verifyOtp, logout, hasRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

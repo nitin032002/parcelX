@@ -62,6 +62,10 @@ public class UserAccount implements UserDetails {
         this.emailVerified = true;
     }
 
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     @PrePersist
     void setCreatedAt() {
         if (createdAt == null) {

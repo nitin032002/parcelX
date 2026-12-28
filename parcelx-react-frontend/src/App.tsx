@@ -5,6 +5,7 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { CourierDashboardPage } from './pages/CourierDashboardPage';
 import { CreateParcelPage } from './pages/CreateParcelPage';
 import { CustomerDashboardPage } from './pages/CustomerDashboardPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -20,6 +21,7 @@ export function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/courier/login" element={<LoginPage defaultPortal="COURIER" />} />
         <Route path="/admin/login" element={<LoginPage defaultPortal="ADMIN" />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<AppShell />}>
           <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>

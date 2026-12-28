@@ -63,7 +63,7 @@ function parsePortalRole(raw: string | null | undefined): UserRole | null {
 }
 
 export function LoginPage({ defaultPortal = 'CUSTOMER' }: LoginPageProps) {
-  const { session, login, loginAdmin, verifyOtp } = useAuth();
+  const { session, login, loginAdmin, loginCourier, verifyOtp } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -123,7 +123,12 @@ export function LoginPage({ defaultPortal = 'CUSTOMER' }: LoginPageProps) {
       }
 
       const credentials = { email: email.trim(), password };
-      const response = selectedPortal === 'ADMIN' ? await loginAdmin(credentials) : await login(credentials);
+      const response =
+        selectedPortal === 'ADMIN'
+          ? await loginAdmin(credentials)
+          : selectedPortal === 'COURIER'
+            ? await loginCourier(credentials)
+            : await login(credentials);
       if ('accessToken' in response) {
         showToast({ tone: 'success', title: `Signed in as ${ROLE_LABEL[response.role]}` });
         const isLoginRoute = ['/login', '/admin/login', '/courier/login', '/register'].includes(from ?? '');
@@ -398,6 +403,14 @@ export function LoginPage({ defaultPortal = 'CUSTOMER' }: LoginPageProps) {
                 : otpPending ? 'Verify & Continue' : `Continue to ${portal.label} Portal`}
             </button>
           </form>
+
+          {!otpPending ? (
+            <div className="mt-4 text-right">
+              <Link to="/forgot-password" className="text-sm font-bold text-[#141516] underline underline-offset-4">
+                Forgot password?
+              </Link>
+            </div>
+          ) : null}
 
           <div className="mt-6 flex items-start gap-2.5 border-t border-[#141516]/16 pt-5 text-xs leading-relaxed text-[#141516]/65">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8f8b8a]" />

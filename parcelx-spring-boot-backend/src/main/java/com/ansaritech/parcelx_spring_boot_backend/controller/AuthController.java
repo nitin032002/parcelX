@@ -1,7 +1,9 @@
 package com.ansaritech.parcelx_spring_boot_backend.controller;
 
+import com.ansaritech.parcelx_spring_boot_backend.dto.request.ForgotPasswordRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.request.LoginRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.request.RegisterRequest;
+import com.ansaritech.parcelx_spring_boot_backend.dto.request.ResetPasswordRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.request.VerifyOtpRequest;
 import com.ansaritech.parcelx_spring_boot_backend.dto.response.AuthResponse;
 import com.ansaritech.parcelx_spring_boot_backend.dto.response.LoginResponse;
@@ -38,8 +40,24 @@ public class AuthController {
         return authService.loginAdmin(request);
     }
 
+    @PostMapping("/courier/login")
+    public LoginResponse loginCourier(@Valid @RequestBody LoginRequest request) {
+        return authService.loginCourier(request);
+    }
+
     @PostMapping("/verify-otp")
     public AuthResponse verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
         return authService.verifyOtp(request.email(), request.code());
+    }
+
+    @PostMapping("/forgot-password")
+    public OtpChallengeResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        return authService.requestPasswordReset(request);
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.OK)
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
     }
 }
